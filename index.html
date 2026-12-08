@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>MarkMeUp</title>
+  <link rel="icon" href="icons/app.svg">
+  <link rel="stylesheet" href="css/md3-tokens.css">
+  <link rel="stylesheet" href="css/md3-components.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1 class="md-title-medium md-truncate">MarkMeUp</h1>
+      <span class="md-body-small md-muted md-truncate" id="status" role="status">Loading…</span>
+    </div>
+    <label class="md-search">
+      <svg class="md-icon" aria-hidden="true"><use href="icons/icons.svg#search"/></svg>
+      <input type="search" id="search" placeholder="Search all favorites" aria-label="Search all favorites" autocomplete="off">
+      <button class="md-icon-button" id="search-clear" type="button" aria-label="Clear search" hidden><svg class="md-icon"><use href="icons/icons.svg#close"/></svg></button>
+    </label>
+    <button class="md-button md-button--tonal" id="file" aria-haspopup="menu">File</button>
+    <button class="md-icon-button" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="md-icon"><use href="icons/icons.svg#undo"/></svg></button>
+    <button class="md-icon-button" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="md-icon"><use href="icons/icons.svg#redo"/></svg></button>
+    <button class="md-icon-button" id="theme" title="Light or dark" aria-label="Switch between light and dark"><svg class="md-icon"><use href="icons/icons.svg#theme"/></svg></button>
+    <button class="md-icon-button" id="menu" title="More" aria-label="More actions"><svg class="md-icon"><use href="icons/icons.svg#more"/></svg></button>
+    <button class="md-button md-button--filled" id="apply" disabled>Apply to Edge</button>
+  </header>
+
+  <main class="panes" id="panes">
+    <section class="pane" aria-label="Favorites" id="left"></section>
+    <button class="splitter" id="splitter" aria-label="Resize panes. Use the left and right arrow keys"></button>
+    <section class="pane" aria-label="Second pane">
+      <div class="md-tabs" role="tablist" id="tabs"></div>
+      <div class="pane-body" role="tabpanel" id="right"></div>
+    </section>
+  </main>
+
+  <footer class="keybar" id="keybar"></footer>
+</body>
+</html>

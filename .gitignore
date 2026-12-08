@@ -1,0 +1,11 @@
+# The app keeps all bookmark data outside this repo. These rules are a second safety net.
+data/
+backups/
+Bookmarks*
+EncryptedBookmarks*
+Favicons*
+*.sqlite
+favorites*.html
+bookmarks*.html
+favorites*.json
+bookmarks*.json

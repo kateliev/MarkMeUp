@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>MarkMeUp Bridge</title>
+  <!-- Same stylesheets as the app, served by it. -->
+  <link rel="stylesheet" href="http://127.0.0.1:8777/css/md3-tokens.css">
+  <link rel="stylesheet" href="http://127.0.0.1:8777/css/md3-components.css">
+  <link rel="stylesheet" href="http://127.0.0.1:8777/css/bridge.css">
+</head>
+<body>
+  <main class="bridge">
+    <h1 class="md-headline-small" id="title">Apply changes</h1>
+    <p id="status" class="md-body-large" role="status">Comparing your changes with this browser…</p>
+    <dl id="counts" class="bridge-counts" hidden></dl>
+    <progress id="progress" class="md-progress" hidden></progress>
+    <section id="details" hidden>
+      <h2 class="md-title-small" id="details-title"></h2>
+      <ul id="details-list" class="bridge-list md-body-medium"></ul>
+    </section>
+    <div class="bridge-actions">
+      <button id="apply" class="md-button md-button--filled" hidden>Apply changes</button>
+      <button id="copy" class="md-button md-button--outlined">Take a fresh copy</button>
+      <a id="back" class="md-button md-button--text" href="http://127.0.0.1:8777/">Back to MarkMeUp</a>
+    </div>
+  </main>
+  <script type="module" src="apply.js"></script>
+</body>
+</html>
