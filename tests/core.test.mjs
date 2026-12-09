@@ -6,6 +6,7 @@ import { sortFolder, sortSelection, groupByDomain } from '../js/core/sort.js';
 import { findDuplicates, emptyFolders, sameNameFolders, defaultWeights } from '../js/core/dupes.js';
 import { FORMATS, readBookmarks, toItems, countItems } from '../js/core/formats.js';
 import { buildTarget, execute, fakeApi, mismatch, targetAsWork } from '../extension/plan.js';
+import { resolveBins } from '../js/core/bins.js';
 
 /** tree(['a', ['F', 'b', 'c']]) -> nodes under the favorites bar; ids are the names. */
 function tree(bar, other = []) {
@@ -260,4 +261,30 @@ test('an opened file round-trips through the working copy', () => {
 test('apply refuses a working copy from another collection', () => {
   const t = tree(['a']);
   assert.throws(() => buildTarget(t, fromItems(SAMPLE, 'x'), t), /another collection/);
+});
+
+test('bins find their folder again after an id change, a rename or an undo', () => {
+  const start = tree([['F', 'a'], ['G', ['H', 'b']]]);
+  const saved = [{ id: 'H', path: '' }, null, { id: 'gone', path: 'Old' }];
+  let r = resolveBins(start, saved);
+  assert.equal(r.changed, true);
+  assert.deepEqual(r.bins.slice(0, 2), [{ id: 'H', path: '1\nG\nH' }, null]);
+  assert.equal(r.bins[2].missing, true);
+
+  // Applied to the browser: same folder, new id.
+  const applied = edit(start, (d) => { const id = d.insert('G', 0, { title: 'H' }); d.move(d.nodes.H.children, id); d.remove(['H']); });
+  r = resolveBins(applied, r.bins);
+  assert.notEqual(r.bins[0].id, 'H');
+  assert.equal(applied[r.bins[0].id].title, 'H');
+
+  const renamed = edit(applied, (d) => d.patch(r.bins[0].id, { title: 'Hats' }));
+  const after = resolveBins(renamed, r.bins);
+  assert.deepEqual(after.bins[0], { id: r.bins[0].id, path: '1\nG\nHats' });
+
+  const deleted = edit(renamed, (d) => d.remove([r.bins[0].id]));
+  const lost = resolveBins(deleted, after.bins);
+  assert.equal(lost.bins[0].missing, true);
+  assert.equal(lost.changed, false);
+  assert.deepEqual(resolveBins(renamed, lost.bins).bins[0], after.bins[0]); // Undo brings it back
+  assert.equal(resolveBins(start, [{ id: '0', path: '' }]).bins[0].missing, true); // never the invisible root
 });

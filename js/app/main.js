@@ -3,6 +3,7 @@ import { store, prefs } from './store.js';
 import { h, menu, dialog, snackbar, loadIcons, count } from './ui.js';
 import * as actions from './actions.js';
 import * as files from './files.js';
+import * as bins from './bins.js';
 import { Browser } from './browser.js';
 import { detailsView } from './details.js';
 import { treeView, dupesView, tidyView, linksView, changesView, hasBridge } from './tools.js';
@@ -96,11 +97,6 @@ const app = {
   },
 };
 
-const KEYS = [
-  ['F2', 'Rename', 'rename'], ['F3', 'Preview', 'preview'], ['F4', 'Edit', 'edit'], ['F5', 'Copy', 'copy'],
-  ['F6', 'Move', 'move'], ['F7', 'New folder', 'folder'], ['F8', 'Delete', 'delete'], ['F9', 'Sort', 'sort'],
-];
-
 async function command(name, browser = app.active) {
   const ids = browser.ids.filter((id) => store.nodes[id]);
   const folder = browser.query ? store.nodes[ids[0]]?.parent || browser.folder : browser.folder;
@@ -125,7 +121,9 @@ async function command(name, browser = app.active) {
 
 function help() {
   const rows = [['Tab', 'Switch between the two panels'], ['Enter', 'Open folder or bookmark'], ['Backspace', 'Parent folder'], ['Space', 'Select or unselect'], ['Insert', 'Select and go to the next one'],
-    ['Ctrl+click, Shift+click', 'Select several'], ['Drag', 'Change order, or drop on a folder'], ['Ctrl+drag', 'Copy'], ['Ctrl+X, C, V', 'Cut, copy, paste. Web addresses work too'], ['Ctrl+O, Ctrl+S', 'Open a file, save or apply'], ['Ctrl+F', 'Search'], ['Ctrl+B', 'New bookmark'], ['Ctrl+Z, Ctrl+Y', 'Undo, redo']];
+    ['Ctrl+click, Shift+click', 'Select several'], ['Drag', 'Change order, or drop on a folder'], ['Ctrl+drag', 'Copy'], ['Ctrl+X, C, V', 'Cut, copy, paste. Web addresses work too'],
+    ['F2 to F9', 'Send the selection to that bin. An empty bin asks for its folder first'], ['Right-click', 'All commands, and a color for each bin'], ['Delete', 'Delete the selection'],
+    ['Ctrl+E', 'Edit details'], ['Ctrl+B', 'New bookmark'], ['Ctrl+Shift+B', 'New folder'], ['Ctrl+O, Ctrl+S', 'Open a file, save or apply'], ['Ctrl+F', 'Search'], ['Ctrl+Z, Ctrl+Y', 'Undo, redo']];
   dialog({ title: 'Keyboard and mouse', cancel: null, ok: 'Close', build: () => h('dl', { class: 'facts' }, rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])) });
 }
 
@@ -182,7 +180,6 @@ function listen() {
     ]);
   });
 
-  $('keybar').append(...KEYS.map(([key, label, name]) => h('button', { type: 'button', class: 'key', onclick: () => command(name) }, h('kbd', {}, key), h('span', { class: 'md-truncate' }, label))));
   $('tabs').addEventListener('keydown', (e) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!step) return;
@@ -195,12 +192,14 @@ function listen() {
   const busy = () => document.querySelector('dialog[open], .md-menu');
   document.addEventListener('keydown', (e) => {
     if (busy()) { if (/^F[2-9]$/.test(e.key)) e.preventDefault(); return; }
-    const fkey = !e.ctrlKey && !e.altKey && !e.shiftKey && KEYS.find(([k]) => k === e.key);
+    const bin = e.ctrlKey || e.altKey || e.shiftKey || e.metaKey ? -1 : bins.KEYS.indexOf(e.key);
     const ctrl = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
-    if (fkey) command(fkey[2]);
+    if (bin >= 0) bins.press(bin, app.selection()).catch((err) => snackbar(err.message));
     else if (ctrl && key === 'f') $('search').select();
+    else if (ctrl && e.shiftKey && key === 'b') command('folder');
     else if (ctrl && key === 'b') command('bookmark');
+    else if (ctrl && key === 'e' && !typing(e)) command('edit');
     else if (ctrl && key === 'o') report(files.openFile)();
     else if (ctrl && key === 's') { if (!$('apply').disabled) app.commit(); }
     else if (ctrl && key === 'z' && !typing(e)) (e.shiftKey ? actions.redo : actions.undo)();
@@ -250,6 +249,7 @@ function draw() {
   warned = store.saveError;
   if (drawn.nodes === store.nodes && drawn.baseline === store.baseline) return; // only the save state changed
   drawn = { nodes: store.nodes, baseline: store.baseline };
+  bins.render(); // first: folder tiles show the bin they belong to
   app.left.render();
   app.drawTabs();
   app.refresh();
@@ -261,6 +261,13 @@ if (!TABS[app.tab]) app.tab = 'panel';
 app.active = app.left;
 app.markActive();
 $('left').append(app.left.el);
+bins.setup($('keybar'), {
+  // A bin changed: folders show their bin, so redraw them.
+  changed() { app.left.render(); app.refresh(); },
+  open: (id) => { app.openLeft(id); app.left.focus(); },
+  selection: () => app.selection(),
+  here: () => (app.left.folder === '0' ? store.nodes['0'].children[0] : app.left.folder),
+});
 
 try {
   await Promise.all([store.load(), loadIcons()]);

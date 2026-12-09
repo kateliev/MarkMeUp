@@ -113,6 +113,11 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; margin:
 .md-menu button:disabled { opacity: 0.38; pointer-events: none; }
 .md-menu kbd { color: var(--md-on-surface-variant); font: var(--md-type-body-small); }
 .md-menu hr { margin: 8px 0; border: 0; border-top: 1px solid var(--md-outline-variant); }
+/* A row of color swatches inside a menu. Set --md-swatch on each one. */
+.md-menu-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 300px; padding: 4px 16px 6px; }
+.md-menu-swatches-label { flex-basis: 100%; color: var(--md-on-surface-variant); font: var(--md-type-label-medium); }
+.md-menu .md-swatch { display: inline-grid; place-items: center; width: auto; min-width: 36px; min-height: 28px; height: 28px; padding: 0 6px; border: 2px solid var(--md-swatch); border-radius: var(--md-shape-full); background: color-mix(in srgb, var(--md-swatch) 28%, var(--md-surface-container)); color: var(--md-on-surface); font: var(--md-type-label-medium); }
+.md-menu .md-swatch:hover, .md-menu .md-swatch:focus-visible { background: color-mix(in srgb, var(--md-swatch) 45%, var(--md-surface-container)); outline: 2px solid var(--md-on-surface); outline-offset: 1px; }
 
 /* Dialog */
 .md-dialog { width: min(520px, calc(100vw - 48px)); max-height: calc(100vh - 64px); padding: 24px; border: 0; border-radius: var(--md-shape-xl); background: var(--md-surface-container-high); color: var(--md-on-surface); box-shadow: var(--md-elevation-3); }

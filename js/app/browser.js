@@ -2,6 +2,7 @@
 import { store, prefs } from './store.js';
 import { h, icon, iconButton, siteIcon, menu, count, nameOf, button } from './ui.js';
 import * as actions from './actions.js';
+import * as bins from './bins.js';
 import { pathOf, pathText, walk, countLinks, isFixed, topmost } from '../core/model.js';
 import { siteOf, cleanInput } from '../core/urls.js';
 
@@ -59,8 +60,8 @@ export class Browser {
     this.el = h('div', { class: 'browser' },
       h('div', { class: 'pathbar' }, this.upButton, this.crumbs,
         iconButton('new-bookmark', 'New bookmark (Ctrl+B)', () => this.hooks.command('bookmark', this)),
-        iconButton('new-folder', 'New folder (F7)', () => this.hooks.command('folder', this)),
-        iconButton('sort', 'Sort (F9)', () => this.hooks.command('sort', this)),
+        iconButton('new-folder', 'New folder (Ctrl+Shift+B)', () => this.hooks.command('folder', this)),
+        iconButton('sort', 'Sort', () => this.hooks.command('sort', this)),
         this.viewButton),
       this.items, this.status);
     this.listen();
@@ -138,7 +139,7 @@ export class Browser {
     const hadFocus = this.items.contains(document.activeElement);
 
     this.shown = this.listIds();
-    // Never keep something selected that is no longer on view: F8 must not hit unseen items.
+    // Never keep something selected that is no longer on view: Delete and the bins must not hit unseen items.
     const visible = new Set(this.shown);
     for (const id of this.selected) if (!visible.has(id)) this.selected.delete(id);
     if (!nodes[this.cursor] || !this.shown.includes(this.cursor)) this.cursor = this.ids[0] ?? null;
@@ -157,7 +158,9 @@ export class Browser {
   }
   draw(n) {
     const sub = n.children ? count(countLinks(store.nodes, n.id), 'bookmark') : siteOf(n.url);
-    return h('div', { class: `item${n.children ? ' is-folder' : ''}`, role: 'option', tabindex: '-1', 'data-id': n.id, draggable: isFixed(store.nodes, n.id) ? 'false' : 'true', title: `${nameOf(n)}\n${n.url || ''}` },
+    const bin = n.children && bins.of(n.id);
+    return h('div', { class: `item${n.children ? ' is-folder' : ''}${bin ? ' has-bin' : ''}`, role: 'option', tabindex: '-1', 'data-id': n.id, draggable: isFixed(store.nodes, n.id) ? 'false' : 'true', title: `${nameOf(n)}\n${n.url || ''}`, style: bin && { '--bin': `var(${bin.color})` } },
+      bin && h('span', { class: 'bin-mark', title: `Bin ${bin.key}` }, bin.key),
       siteIcon(n),
       h('div', { class: 'item-text' }, h('span', { class: 'item-title' }, nameOf(n)),
         h('span', { class: 'item-sub md-truncate' }, this.query ? pathText(store.nodes, n.parent) : sub)));
@@ -330,24 +333,30 @@ export class Browser {
     const one = ids.length === 1 ? store.nodes[ids[0]] : null;
     const run = (name) => () => this.hooks.command(name, this);
     const fixed = ids.length > 0 && ids.every((id) => isFixed(store.nodes, id));
+    const ready = bins.ready();
     menu(x, y, ids.length ? [
+      // One color for each bin that has a folder. A color sends the selection there.
+      ready.length > 0 && { label: 'Send to a bin', colors: ready.map((b) => ({ label: `${b.key}: ${b.path}`, color: b.color, text: b.key, run: () => bins.send(b.index, ids), disabled: fixed })) },
+      ready.length > 0 && '-',
       one && { label: one.children ? 'Open folder' : 'Open in new tab', key: 'Enter', run: () => this.activate(one.id) },
       this.query && one && { label: 'Show in its folder', run: () => { this.hooks.command('clear-search', this); this.reveal(one.id); } },
       one?.url && { label: 'Copy address', run: () => navigator.clipboard.writeText(one.url) },
-      one && { label: 'Edit details', key: 'F4', run: run('edit') },
-      one && { label: 'Rename', key: 'F2', run: run('rename'), disabled: fixed },
+      one?.url && { label: 'Preview', run: run('preview') },
+      one && { label: 'Edit details', key: 'Ctrl+E', run: run('edit') },
+      one && { label: 'Rename', run: run('rename'), disabled: fixed },
       '-',
-      { label: 'Copy to…', key: 'F5', run: run('copy') },
-      { label: 'Move to…', key: 'F6', run: run('move'), disabled: fixed },
+      { label: 'Copy to…', run: run('copy') },
+      { label: 'Move to…', run: run('move'), disabled: fixed },
       !this.query && { label: 'New folder with selection', run: () => actions.newFolder(this.folder, this.insertAt, ids), disabled: fixed },
       one?.children && { label: 'Sort this folder…', run: () => actions.sortDialog(one.id, []) },
+      !this.query && ids.length > 1 && { label: 'Sort the selection…', run: run('sort') },
       '-',
-      { label: 'Delete', key: 'F8', run: run('delete'), disabled: fixed },
+      { label: 'Delete', key: 'Delete', run: run('delete'), disabled: fixed },
     ] : [
       { label: 'New bookmark', key: 'Ctrl+B', run: run('bookmark') },
-      { label: 'New folder', key: 'F7', run: run('folder') },
+      { label: 'New folder', key: 'Ctrl+Shift+B', run: run('folder') },
       '-',
-      { label: 'Sort…', key: 'F9', run: run('sort'), disabled: !!this.query },
+      { label: 'Sort…', run: run('sort'), disabled: !!this.query },
       { label: 'Group into folders by domain…', run: () => actions.groupDialog(this.folder), disabled: !!this.query },
       { label: 'Select all', key: 'Ctrl+A', run: () => this.select(this.shown) },
     ]);

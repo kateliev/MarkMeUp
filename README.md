@@ -10,6 +10,7 @@ MarkMeUp is a two-pane bookmark manager in the style of Norton Commander. You wo
 
 - **Two panes.** The left pane always shows your bookmarks as tiles or as a list. The right pane shows a second folder, the folder tree, details with a page preview, or one of the tools.
 - **Drag and drop.** Change the order, or drop items on a folder.
+- **Sorting bins.** The bottom bar has eight bins, one for each key from F2 to F9. Link a bin to a folder, then drop bookmarks on it or press its key. Each bin has its own color.
 - **Sort.** By name, domain, address, date added or last opened. You can also group loose bookmarks into one folder for each site.
 - **Merge duplicates your way.** Sliders set which copy to keep: newest or oldest, deep in folders or near the top, https or http. You can prefer or avoid folders, and you can change the choice for each group.
 - **Check links.** Find pages that are gone and pages that moved. Links that cannot be confirmed are listed separately.
@@ -61,14 +62,27 @@ Import can skip bookmarks that you already have. Separator lines are not support
 
 ## Keys
 
-| Key | Action | Key | Action |
-| --- | --- | --- | --- |
-| F2 | Rename | F6 | Move |
-| F3 | Preview | F7 | New folder |
-| F4 | Edit | F8 | Delete |
-| F5 | Copy | F9 | Sort |
+| Key | Action |
+| --- | --- |
+| F2 to F9 | Send the selection to that bin |
+| Delete | Delete the selection |
+| Ctrl+X, Ctrl+C, Ctrl+V | Cut, copy and paste |
+| Ctrl+E | Edit details |
+| Ctrl+B | New bookmark |
+| Ctrl+Shift+B | New folder |
+| Ctrl+Z, Ctrl+Y | Undo, redo |
 
-**Tab** goes to the other panel. **Insert** selects an item and goes to the next one. **Ctrl+Z** is undo.
+**Tab** goes to the other panel. **Insert** selects an item and goes to the next one. Right-click for all other commands.
+
+## Sorting bins
+
+1. Click an empty bin, or press its key. Choose a folder, or type a name to make a new one.
+2. The bin takes a color and shows the folder name. The folder shows the same color.
+3. Drop bookmarks on the bin, or select them and press its key. They move into the folder. Hold Ctrl while you drop to copy them.
+4. Right-click a bookmark: the menu shows one color for each bin. Choose a color to send the selection there.
+5. Right-click a bin to open its folder, choose another folder, or clear the bin.
+
+Each collection keeps its own bins. A bin follows its folder when you rename or move it.
 
 ## Privacy
 

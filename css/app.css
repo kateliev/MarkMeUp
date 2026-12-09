@@ -114,15 +114,35 @@ details[open] > summary { margin-bottom: 12px; }
 .picker button { display: grid; width: 100%; padding: 8px 12px; border: 0; border-radius: var(--md-shape-sm); background: none; color: inherit; text-align: left; cursor: pointer; }
 .picker button:hover, .picker button:focus-visible { background: color-mix(in srgb, var(--md-on-surface) var(--md-hover), transparent); }
 
-/* Function keys, the Commander way */
+/* Sorting bins: the function-key bar. Each bin links to a folder and takes its own color. */
+:root {
+  --bin-1: light-dark(#c62828, #ff8a80);
+  --bin-2: light-dark(#e65100, #ffb74d);
+  --bin-3: light-dark(#a07800, #ffe066);
+  --bin-4: light-dark(#2e7d32, #81c784);
+  --bin-5: light-dark(#1565c0, #90caf9);
+  --bin-6: light-dark(#6a1b9a, #ce93d8);
+  --bin-7: light-dark(#ad1457, #f48fb1);
+  --bin-8: light-dark(#5d4037, #bcaaa4);
+}
 .keybar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 8px 12px; }
-.key { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 32px; border: 0; border-radius: var(--md-shape-sm); background: var(--md-surface-container); color: var(--md-on-surface); font: var(--md-type-label-large); cursor: pointer; }
+.key { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 32px; padding: 0 10px; border: 0; border-radius: var(--md-shape-sm); background: var(--md-surface-container); color: var(--md-on-surface); font: var(--md-type-label-large); cursor: pointer; }
 .key:hover { background: var(--md-surface-container-highest); }
 .key kbd { color: var(--md-primary); font: var(--md-type-label-medium); }
+.key.is-linked { justify-content: flex-start; background: color-mix(in srgb, var(--bin) 24%, var(--md-surface-container)); box-shadow: inset 4px 0 0 var(--bin); }
+.key.is-linked:hover { background: color-mix(in srgb, var(--bin) 36%, var(--md-surface-container)); }
+.key.is-linked kbd { color: inherit; }
+.key.is-missing { justify-content: flex-start; color: var(--md-error); }
+
+/* A folder that a bin sends to */
+.item.has-bin { box-shadow: inset 4px 0 0 var(--bin); }
+.bin-mark { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 4px; font: var(--md-type-label-medium); color: var(--md-on-surface-variant); }
+.bin-mark::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--bin); }
+.is-list .bin-mark { position: static; order: 1; }
 
 @media (max-width: 1000px) {
   .topbar-title .md-body-small { display: none; }
-  .key kbd { display: none; }
+  .key.is-linked kbd { display: none; }
 }
 @media (max-width: 720px) {
   body { height: auto; min-height: 100vh; overflow: auto; }

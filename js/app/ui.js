@@ -3,13 +3,15 @@ import { api, store } from './store.js';
 import { hostOf, siteOf } from '../core/urls.js';
 import { walk, pathText } from '../core/model.js';
 
-/** h('button', { class: 'x', onclick: fn, disabled: true }, 'text', child) */
+/** h('button', { class: 'x', onclick: fn, disabled: true, style: { '--name': 'value' } }, 'text', child) */
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
     if (value === undefined || value === null || value === false) continue;
     if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
     else if (key === 'value' || key === 'checked') el[key] = value;
+    // Set through the DOM: the page's security policy blocks style attributes.
+    else if (key === 'style') for (const [name, v] of Object.entries(value)) el.style.setProperty(name, v);
     else el.setAttribute(key, value === true ? '' : value);
   }
   el.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
@@ -67,11 +69,28 @@ export function snackbar(text, action, run) {
   barTimer = setTimeout(close, action ? 8000 : 5000);
 }
 
-/** items: [{ label, key, run, disabled }] or '-' for a divider. */
+/** items: [{ label, key, run, disabled }], '-' for a divider, or { label, colors: [{ label, color, text, run, disabled }] } for a row of swatches. */
 export function menu(x, y, items) {
   const opener = document.activeElement;
-  const el = h('div', { class: 'md-menu', role: 'menu', popover: 'auto' }, items.filter(Boolean).map((i) => (i === '-' ? h('hr')
-    : h('button', { type: 'button', role: 'menuitem', disabled: i.disabled, onclick: () => { el.hidePopover(); i.run(); } }, i.label, i.key && h('kbd', {}, i.key)))));
+  const pick = (i) => h('button', { type: 'button', role: 'menuitem', disabled: i.disabled, onclick: () => { el.hidePopover(); i.run(); } });
+  const swatches = (i) => h('div', { class: 'md-menu-swatches', role: 'group', 'aria-label': i.label },
+    h('span', { class: 'md-menu-swatches-label' }, i.label),
+    i.colors.map((c) => {
+      const b = pick(c);
+      b.className = 'md-swatch';
+      if (c.text) b.textContent = c.text;
+      b.style.setProperty('--md-swatch', `var(${c.color})`);
+      b.title = c.label;
+      b.setAttribute('aria-label', c.label);
+      return b;
+    }));
+  const el = h('div', { class: 'md-menu', role: 'menu', popover: 'auto' }, items.filter(Boolean).map((i) => {
+    if (i === '-') return h('hr');
+    if (i.colors) return swatches(i);
+    const b = pick(i);
+    b.append(i.label, ...(i.key ? [h('kbd', {}, i.key)] : []));
+    return b;
+  }));
   document.body.append(el);
   el.addEventListener('toggle', (e) => { if (e.newState === 'closed') { if (el.contains(document.activeElement)) opener?.focus(); el.remove(); } });
   el.addEventListener('keydown', (e) => {
@@ -115,17 +134,27 @@ export function dialog({ title, build, ok = 'OK', cancel = 'Cancel', danger, sub
 }
 export const confirm = (title, text, ok, danger = false) => dialog({ title, ok, danger, build: () => h('p', { class: 'md-body-medium md-muted' }, text) });
 
-/** Lets the user choose a folder by typing part of its path. */
-export function pickFolder(title, start = '') {
+/**
+ * Lets the user choose a folder by typing part of its path. Resolves to its id.
+ * With `create` ("in Favorites bar"), it also offers a new folder named after the text: then it resolves to { create: name }.
+ */
+export function pickFolder(title, start = '', { create } = {}) {
   const folders = [...walk(store.nodes)].filter((n) => n.children).map((n) => ({ id: n.id, name: nameOf(n), path: pathText(store.nodes, n.id) }));
   let hits = folders;
+  let typed = start.trim();
   return dialog({
     title,
     ok: 'Choose first match',
-    submit: () => hits[0]?.id,
+    submit: () => hits[0]?.id ?? (create && typed ? { create: typed } : undefined),
     build: (finish) => {
       const list = h('div', { class: 'picker' });
+      const make = create && h('button', { type: 'button', class: 'md-button md-button--outlined', onclick: () => { if (typed) finish({ create: typed }); } });
       const show = (text) => {
+        typed = text.trim();
+        if (make) {
+          make.disabled = !typed;
+          make.textContent = typed ? `New folder “${typed}” ${create}` : 'Type a name to make a new folder';
+        }
         const words = text.toLowerCase().split(/\s+/).filter(Boolean);
         hits = folders.filter((f) => words.every((w) => f.path.toLowerCase().includes(w)));
         // Names that match come before paths that match.
@@ -135,7 +164,7 @@ export function pickFolder(title, start = '') {
         if (!hits.length) list.append(h('p', { class: 'empty' }, 'No folder matches.'));
       };
       show(start);
-      return h('div', { class: 'stack' }, h('input', { type: 'text', class: 'md-input', placeholder: 'Type a folder name', 'aria-label': 'Folder name', value: start, oninput: (e) => show(e.target.value) }), list);
+      return h('div', { class: 'stack' }, h('input', { type: 'text', class: 'md-input', placeholder: 'Type a folder name', 'aria-label': 'Folder name', value: start, oninput: (e) => show(e.target.value) }), list, make);
     },
   });
 }
