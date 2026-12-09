@@ -1,6 +1,6 @@
 # Handoff: sort a folder by topic with a local model
 
-Status: not started. Written on 8 December 2026 against commit `dde9f6c`.
+Status: not started. Written on 8 December 2026 against commit `dde9f6c`. Checked again after the sorting bins (`08c3281`): the places named here did not change.
 
 ## Goal
 
@@ -121,7 +121,7 @@ Steps 2 to 4 can be done on any computer with the fake server.
 4. Clone this repository and run `npm start`.
 5. Load the `extension` folder in Edge, as the README describes.
 
-MarkMeUp has macOS paths in the code, but **nobody has tested it on macOS yet**. Check these first: start, copy from Edge, the extension, and the F keys (a Mac can need Fn). The error text "Start it with start.cmd" in `js/app/store.js` is wrong on a Mac.
+MarkMeUp has macOS paths in the code, but **nobody has tested it on macOS yet**. Check these first: start, copy from Edge, the extension, and the sorting bins on F2 to F9 (a Mac can need Fn). The error text "Start it with start.cmd" in `js/app/store.js` is wrong on a Mac.
 
 ### How the bookmarks get to the Mac
 

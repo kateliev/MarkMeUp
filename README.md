@@ -82,7 +82,7 @@ Import can skip bookmarks that you already have. Separator lines are not support
 4. Right-click a bookmark: the menu shows one color for each bin. Choose a color to send the selection there.
 5. Right-click a bin to open its folder, choose another folder, or clear the bin.
 
-Each collection keeps its own bins. A bin follows its folder when you rename or move it.
+Each collection keeps its own bins. A bin follows its folder when you rename or move it. On a Mac keyboard, you may have to hold Fn to use F2 to F9.
 
 ## Privacy
 
@@ -107,8 +107,8 @@ The code is plain HTML, CSS and JavaScript. It has no dependencies and no build 
 | Path | Purpose |
 | --- | --- |
 | `css/md3-tokens.css`, `css/md3-components.css` | Material Design 3 tokens and components. You can reuse them in other projects |
-| `css/app.css`, `css/bridge.css` | Layout of the app and of the review page |
-| `js/core/` | Bookmark tree, file formats, sorting, duplicates. No DOM |
+| `css/app.css`, `css/bridge.css` | Layout of the app and of the review page. The bin colors are `--bin-1` to `--bin-8` in `app.css` |
+| `js/core/` | Bookmark tree, file formats, sorting, duplicates, sorting bins. No DOM |
 | `js/app/` | User interface |
 | `extension/` | Browser extension. `plan.js` merges and applies the changes |
 | `server.mjs`, `server-links.mjs` | Local server, link check, page preview |
